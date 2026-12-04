@@ -1,0 +1,45 @@
+name: Docs Quality Gate
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ["docs/**", ".markdownlint.json", ".vale.ini", ".vale/**", ".github/workflows/docs-linter.yml"]
+  push:
+    branches: [main]
+    paths: ["docs/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  markdownlint:
+    name: markdownlint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DavidAnson/markdownlint-cli2-action@v20
+        with:
+          config: .markdownlint.json
+          globs: docs/**/*.md
+
+  style:
+    name: Vale (academic style)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: errata-ai/vale-action@v2
+        with:
+          files: docs
+          fail_on_error: true
+          reporter: github-check
+
+  openapi:
+    name: OpenAPI validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install openapi-spec-validator
+      - run: openapi-spec-validator docs/api/openapi.yaml
