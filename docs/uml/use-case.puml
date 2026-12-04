@@ -1,0 +1,46 @@
+@startuml use-case
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+actor "Менеджер" as Manager
+actor "Керівник відділу" as Head
+actor "Адміністратор" as Admin
+actor "Джерело лідів\n(вебформа / рекламна платформа)" as Source <<system>>
+actor "Telegram Bot API" as Telegram <<system>>
+Head -|> Manager
+rectangle "CRM Lead Distribution Platform" {
+  usecase "UC-01 Прийняти лід\nз зовнішнього джерела" as UC01
+  usecase "Перевірити HMAC-підпис" as UCsig
+  usecase "Дедуплікувати контакт" as UCdedup
+  usecase "UC-03 Автоматично призначити\nменеджера" as UC03
+  usecase "UC-02 Перепризначити лід\nпри порушенні SLA" as UC02
+  usecase "Ескалювати керівнику" as UCesc
+  usecase "Надіслати сповіщення" as UCnotify
+  usecase "UC-04 Зафіксувати\nперший контакт" as UC04
+  usecase "UC-05 Вести угоду\nна Kanban-дошці" as UC05
+  usecase "Вирішити конфлікт версій" as UCconflict
+  usecase "UC-06 Налаштувати стратегію\nрозподілу та SLA" as UC06
+  usecase "UC-07 Переглянути аналітику\nворонки" as UC07
+  usecase "UC-08 Керувати користувачами,\nролями та змінами" as UC08
+  usecase "Автентифікуватися" as UCauth
+}
+Source --> UC01
+UC01 ..> UCsig : <<include>>
+UC01 ..> UCdedup : <<include>>
+UC01 ..> UC03 : <<include>>
+UC03 ..> UCnotify : <<include>>
+UC02 ..> UC03 : <<include>>
+UCesc ..> UC02 : <<extend>>\n(ліміт перепризначень вичерпано)
+UCconflict ..> UC05 : <<extend>>\n(версія застаріла)
+UCnotify --> Telegram
+Manager --> UC04
+Manager --> UC05
+Head --> UC06
+Head --> UC07
+Admin --> UC08
+UC04 ..> UCauth : <<include>>
+UC05 ..> UCauth : <<include>>
+UC06 ..> UCauth : <<include>>
+UC07 ..> UCauth : <<include>>
+UC08 ..> UCauth : <<include>>
+@enduml

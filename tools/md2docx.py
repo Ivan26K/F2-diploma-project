@@ -96,7 +96,7 @@ def main():
     st.font.size = Pt(14)
     doc.add_heading(title, level=0)
     for f in files:
-        convert(doc, f)
+        convert(doc, f, skip_h1=len(files) == 1)
     doc.save(out)
 
 
