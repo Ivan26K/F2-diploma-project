@@ -14,6 +14,9 @@
 | [2_design.md](2_design.md) | Розділ 2. Проєктування: C4 Model, UML, схеми даних |
 | [3_implementation.md](3_implementation.md) | Розділ 3. Реалізація, тестування, розгортання |
 | [4_conclusions.md](4_conclusions.md) | Загальні висновки |
+| [srs.md](srs.md) | Специфікація вимог (ISO/IEC/IEEE 29148) |
+| [adr/](adr/) | Architecture Decision Records |
+| [api/openapi.yaml](api/openapi.yaml) | REST API-контракт (OpenAPI 3.0) |
 
 ## Календарний план
 
