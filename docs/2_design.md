@@ -440,6 +440,7 @@ erDiagram
         timestamptz sla_deadline_at
         timestamptz first_contact_at
         smallint reassign_count
+        timestamptz created_at
     }
     LEAD_ASSIGNMENTS {
         uuid id PK
@@ -470,6 +471,7 @@ erDiagram
         numeric amount
         char(3) currency
         integer version "optimistic lock"
+        timestamptz created_at
         timestamptz closed_at
         timestamptz deleted_at
     }
