@@ -433,7 +433,7 @@ erDiagram
         uuid contact_id FK
         uuid assigned_user_id FK
         varchar(64) source
-        varchar(16) status "new | assigned | contacted | converted | rejected"
+        varchar(16) status "new | assigned | contacted | converted | rejected | escalated | unassigned"
         varchar(128) idempotency_key UK
         jsonb raw_payload
         timestamptz assigned_at
