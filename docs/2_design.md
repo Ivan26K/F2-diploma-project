@@ -274,6 +274,58 @@ erDiagram
 
 Аналітичні агрегати (конверсія, цикл угоди) розраховуються задачами воркера з таблиць `DEAL_STAGE_HISTORY` та `LEAD_ASSIGNMENTS` і кешуються в Redis, тому транзакційні запити не конкурують з аналітичними.
 
+**Схема ключів Redis 7 (Key-Value).** Redis не є джерелом істини: у ньому зберігаються лише тимчасові ключі з TTL, втрата яких не призводить до втрати бізнес-даних. Структуру ключів подано у вигляді classDiagram; пунктирні зв'язки вказують на таблиці PostgreSQL, з якими узгоджено ключі.
+
+```mermaid
+classDiagram
+    direction LR
+    class IdempotencyKey {
+        <<String>>
+        key idem:IdempotencyKey
+        value processing or LeadAccepted JSON
+        TTL 86400 s
+        SET NX EX
+    }
+    class ContactLock {
+        <<String>>
+        key contact:phone_e164
+        value owner token uuid
+        TTL 5000 ms
+        SET NX PX
+    }
+    class FunnelCache {
+        <<String>>
+        key cache:funnel:pipeline_id:from:to
+        value FunnelReport JSON
+        TTL 60 s
+    }
+    class ManagersCache {
+        <<String>>
+        key cache:managers:from:to
+        value ManagerStats array JSON
+        TTL 60 s
+    }
+    class CeleryQueue {
+        <<List>>
+        key celery
+        value task message JSON
+        TTL none, AOF
+    }
+    IdempotencyKey ..> LEADS : idempotency_key
+    ContactLock ..> CONTACTS : phone_e164
+    FunnelCache ..> DEAL_STAGE_HISTORY : aggregate
+    ManagersCache ..> LEAD_ASSIGNMENTS : aggregate
+    CeleryQueue ..> OUTBOX : events
+```
+
+| Ключ | Тип | TTL | Призначення |
+|---|---|---|---|
+| `idem:{Idempotency-Key}` | String | 86400 с | Ідемпотентність вебхуків (Алгоритм 1) |
+| `contact:{phone_e164}` | String | 5000 мс | Розподілене блокування під час дедуплікації |
+| `cache:funnel:{pipeline_id}:{from}:{to}` | String (JSON) | 60 с | Кеш звіту воронки |
+| `cache:managers:{from}:{to}` | String (JSON) | 60 с | Кеш показників менеджерів |
+| `celery` | List | — (AOF) | Черга задач Celery ([ADR-002](adr/0002-task-queue-and-broker.md)) |
+
 ## 2.5 Специфікація API-контракту
 
 REST API описано у форматі OpenAPI 3.0: [api/openapi.yaml](api/openapi.yaml). Контракт охоплює ендпоінти приймання вебхуків ([SRS-FUN-01](srs.md#2-functional-requirements), [SRS-FUN-02](srs.md#2-functional-requirements)), автентифікації ([SRS-FUN-04](srs.md#2-functional-requirements)), лідів, угод з оптимістичним блокуванням ([SRS-FUN-09](srs.md#2-functional-requirements)) та аналітики ([SRS-FUN-12](srs.md#2-functional-requirements)).
