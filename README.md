@@ -12,3 +12,6 @@
 ## Документи
 
 - [Thesis Proposal](docs/proposal.md)
+- [Навігація по документації та календарний план](docs/README.md)
+- [Вступ](docs/0_intro.md) · [Розділ 1. Аналіз](docs/1_analysis.md) · [Розділ 2. Проєктування](docs/2_design.md)
+- [SRS (ISO/IEC/IEEE 29148)](docs/srs.md) · [ADR](docs/adr/) · [API-контракт OpenAPI](docs/api/openapi.yaml)
