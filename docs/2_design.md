@@ -293,6 +293,12 @@ classDiagram
         TTL 5000 ms
         SET NX PX
     }
+    class RateLimitCounter {
+        <<String>>
+        key ratelimit:subject:window
+        value INCR counter
+        TTL 60 s
+    }
     class FunnelCache {
         <<String>>
         key cache:funnel:pipeline_id:from:to
@@ -322,6 +328,7 @@ classDiagram
 |---|---|---|---|
 | `idem:{Idempotency-Key}` | String | 86400 с | Ідемпотентність вебхуків (Алгоритм 1) |
 | `contact:{phone_e164}` | String | 5000 мс | Розподілене блокування під час дедуплікації |
+| `ratelimit:{token \| source}:{window}` | String (counter) | 60 с | Лічильник rate limiting: 100/хв на токен, 600/хв на джерело |
 | `cache:funnel:{pipeline_id}:{from}:{to}` | String (JSON) | 60 с | Кеш звіту воронки |
 | `cache:managers:{from}:{to}` | String (JSON) | 60 с | Кеш показників менеджерів |
 | `celery` | List | — (AOF) | Черга задач Celery ([ADR-002](adr/0002-task-queue-and-broker.md)) |
