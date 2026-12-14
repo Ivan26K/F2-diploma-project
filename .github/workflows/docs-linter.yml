@@ -2,7 +2,6 @@ name: Docs Quality Gate
 
 on:
   pull_request:
-    branches: [main]
     paths: ["docs/**", ".markdownlint.json", ".vale.ini", ".vale/**", ".github/workflows/docs-linter.yml"]
   push:
     branches: [main]
