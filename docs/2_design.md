@@ -324,7 +324,7 @@ REST API описано у форматі OpenAPI 3.0: [api/openapi.yaml](api/op
 | 1 | Джерело надсилає `POST /webhooks/leads/{source}` з підписом, часовою міткою та ключем ідемпотентності | Nginx перевіряє ліміт розміру та частоти, проксіює запит |
 | 2 | — | Middleware перевіряє HMAC-SHA256 і часове вікно 300 с |
 | 3 | — | Redis: `SET idem:{key} processing NX EX 86400` повертає OK |
-| 4 | — | Телефон нормалізовано до E.164; отримано блокування `lock:contact:{phone}` |
+| 4 | — | Телефон нормалізовано до E.164; отримано блокування `contact:{phone_e164}` |
 | 5 | — | Контакт не знайдено; створено `CONTACTS` і `LEADS` (status = new) |
 | 6 | — | `DistributionService` обирає менеджера з максимальним `Score`; `LEADS.status := assigned`, встановлено `sla_deadline_at`; створено `LEAD_ASSIGNMENTS` і записи `OUTBOX` |
 | 7 | — | Транзакція зафіксована; блокування знято; відповідь `202 {lead_id, duplicate: false}` збережено під ключем ідемпотентності |
